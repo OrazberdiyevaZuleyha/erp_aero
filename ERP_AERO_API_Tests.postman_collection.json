@@ -1,0 +1,764 @@
+{
+	"info": {
+		"_postman_id": "12345678-1234-1234-1234-123456789abc",
+		"name": "ERP.AERO File Service API Tests",
+		"description": "Полная коллекция тестов для ERP.AERO File Service API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "1. Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/signup",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"signup"
+							]
+						},
+						"description": "Регистрация нового пользователя"
+					},
+					"response": []
+				},
+				{
+					"name": "2. Login User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/signin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"signin"
+							]
+						},
+						"description": "Вход в систему"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('access_token', response.accessToken);",
+									"    pm.environment.set('refresh_token', response.refreshToken);",
+									"    console.log('Tokens saved to environment');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "3. Get User Info",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/info",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"info"
+							]
+						},
+						"description": "Получение информации о пользователе"
+					},
+					"response": []
+				},
+				{
+					"name": "4. Refresh Token",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/signin/new_token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"signin",
+								"new_token"
+							]
+						},
+						"description": "Обновление токенов"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('access_token', response.accessToken);",
+									"    pm.environment.set('refresh_token', response.refreshToken);",
+									"    console.log('New tokens saved to environment');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "5. Logout",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"logout"
+							]
+						},
+						"description": "Выход из системы"
+					},
+					"response": []
+				}
+			],
+			"description": "Тесты аутентификации и авторизации"
+		},
+		{
+			"name": "File Operations",
+			"item": [
+				{
+					"name": "1. Upload File",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/path/to/your/test/file.jpg",
+									"description": "Выберите файл для загрузки"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/file/upload",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"file",
+								"upload"
+							]
+						},
+						"description": "Загрузка файла"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('file_id', response.id);",
+									"    console.log('File ID saved:', response.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "2. Get File List (Default)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/file/list",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"file",
+								"list"
+							]
+						},
+						"description": "Получение списка файлов (по умолчанию 10 на страницу)"
+					},
+					"response": []
+				},
+				{
+					"name": "3. Get File List (Custom Pagination)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/file/list?page=1&list_size=5",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"file",
+								"list"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "list_size",
+									"value": "5"
+								}
+							]
+						},
+						"description": "Получение списка файлов с кастомной пагинацией"
+					},
+					"response": []
+				},
+				{
+					"name": "4. Get File Info",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/file/{{file_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"file",
+								"{{file_id}}"
+							]
+						},
+						"description": "Получение информации о конкретном файле"
+					},
+					"response": []
+				},
+				{
+					"name": "5. Download File",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/file/download/{{file_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"file",
+								"download",
+								"{{file_id}}"
+							]
+						},
+						"description": "Скачивание файла"
+					},
+					"response": []
+				},
+				{
+					"name": "6. Update File",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/path/to/your/new/test/file.jpg",
+									"description": "Выберите новый файл для замены"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/file/update/{{file_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"file",
+								"update",
+								"{{file_id}}"
+							]
+						},
+						"description": "Обновление файла"
+					},
+					"response": []
+				},
+				{
+					"name": "7. Delete File",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/file/delete/{{file_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"file",
+								"delete",
+								"{{file_id}}"
+							]
+						},
+						"description": "Удаление файла"
+					},
+					"response": []
+				}
+			],
+			"description": "Тесты файловых операций"
+		},
+		{
+			"name": "Error Cases",
+			"item": [
+				{
+					"name": "1. Login with Wrong Credentials",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"wrong@example.com\",\n  \"password\": \"wrongpassword\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/signin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"signin"
+							]
+						},
+						"description": "Попытка входа с неверными данными"
+					},
+					"response": []
+				},
+				{
+					"name": "2. Access Protected Route Without Token",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/info",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"info"
+							]
+						},
+						"description": "Попытка доступа к защищенному роуту без токена"
+					},
+					"response": []
+				},
+				{
+					"name": "3. Access with Invalid Token",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer invalid_token_here"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/info",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"info"
+							]
+						},
+						"description": "Попытка доступа с невалидным токеном"
+					},
+					"response": []
+				},
+				{
+					"name": "4. Access File After Logout",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/file/list",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"file",
+								"list"
+							]
+						},
+						"description": "Попытка доступа к файлам после logout (должен вернуть 401)"
+					},
+					"response": []
+				},
+				{
+					"name": "5. Get Non-existent File",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/file/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"file",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Попытка получить несуществующий файл"
+					},
+					"response": []
+				}
+			],
+			"description": "Тесты ошибочных сценариев"
+		},
+		{
+			"name": "Multi-Device Tests",
+			"item": [
+				{
+					"name": "1. Login from Device 1",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "User-Agent",
+								"value": "Device1-Browser/1.0"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/signin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"signin"
+							]
+						},
+						"description": "Вход с первого устройства"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('device1_access_token', response.accessToken);",
+									"    pm.environment.set('device1_refresh_token', response.refreshToken);",
+									"    console.log('Device 1 tokens saved');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "2. Login from Device 2",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "User-Agent",
+								"value": "Device2-Mobile/2.0"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/signin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"signin"
+							]
+						},
+						"description": "Вход со второго устройства"
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('device2_access_token', response.accessToken);",
+									"    pm.environment.set('device2_refresh_token', response.refreshToken);",
+									"    console.log('Device 2 tokens saved');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "3. Test Device 1 Access",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{device1_access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/info",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"info"
+							]
+						},
+						"description": "Проверка доступа с первого устройства"
+					},
+					"response": []
+				},
+				{
+					"name": "4. Test Device 2 Access",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{device2_access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/info",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"info"
+							]
+						},
+						"description": "Проверка доступа со второго устройства"
+					},
+					"response": []
+				},
+				{
+					"name": "5. Logout from Device 1",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{device1_access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"logout"
+							]
+						},
+						"description": "Выход с первого устройства"
+					},
+					"response": []
+				},
+				{
+					"name": "6. Test Device 1 Access After Logout",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{device1_access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/info",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"info"
+							]
+						},
+						"description": "Проверка доступа с первого устройства после logout (должен вернуть 401)"
+					},
+					"response": []
+				},
+				{
+					"name": "7. Test Device 2 Access After Device 1 Logout",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{device2_access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/info",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"info"
+							]
+						},
+						"description": "Проверка доступа со второго устройства после logout первого (должен вернуть 401, так как logout блокирует все токены)"
+					},
+					"response": []
+				}
+			],
+			"description": "Тесты множественных устройств"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		}
+	]
+}
